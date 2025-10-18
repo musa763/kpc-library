@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamuli Progressive College Library System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f6f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      width: 100%;
+      background: #1a73e8;
+      color: white;
+      padding: 1rem 0;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    .school-badge {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .badge-inner {
+      width: 45px;
+      height: 45px;
+      background: #1a73e8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin-top: 40px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    input, button, select {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    input:focus {
+      border-color: #1a73e8;
+      outline: none;
+    }
+    button {
+      background: #1a73e8;
+      color: white;
+      cursor: pointer;
+      border: none;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0d62d9;
+    }
+    .login-box {
+      text-align: center;
+      padding: 30px;
+    }
+    .login-box h2 {
+      color: #1a73e8;
+      margin-bottom: 20px;
+    }
+    .form-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #1a73e8;
+      color: white;
+    }
+    td button {
+      margin-right: 5px;
+      padding: 5px 8px;
+    }
+    .logout-btn {
+      background: #dc3545;
+      float: right;
+    }
+    .no-books {
+      text-align: center;
+      color: #777;
+      margin-top: 10px;
+    }
+    .borrow-btn {
+      background: #28a745;
+    }
+    .return-btn {
+      background: #ffc107;
+      color: black;
+    }
+    .delete-btn {
+      background: #dc3545;
+    }
+    .quantity-btn {
+      background: #6f42c1;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .borrower-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .borrower-item {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-type {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      margin-left: 10px;
+    }
+    .student-type {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    .teacher-type {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+    .admin-type {
+      background: #e8f5e9;
+      color: #388e3c;
+    }
+    .password-hint {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 10px;
+    }
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .quantity-input {
+      width: 80px;
+      text-align: center;
+    }
+    .copies-warning {
+      color: #dc3545;
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .male-avatar {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    .female-avatar {
+      background: #fce4ec;
+      color: #c2185b;
+    }
+    .borrower-info {
+      display: flex;
+      align-items: center;
+    }
+    .gender-select {
+      margin: 10px 0;
+    }
+    .welcome-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .user-welcome-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="school-badge">
+      <div class="badge-inner">KPC</div>
+    </div>
+    📚 Kamuli Progressive College Library Management System
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <div class="container" id="loginPage">
+    <div class="login-box">
+      <h2>Login to Library System</h2>
+      <select id="role">
+        <option value="admin">Admin</option>
+        <option value="teacher">Teacher</option>
+        <option value="student">Student</option>
+      </select><br><br>
+      <input type="text" id="username" placeholder="Username (Your Name)" oninput="updatePasswordHint()"><br><br>
+      <input type="password" id="password" placeholder="Password"><br><br>
+      
+      <!-- Gender selection for students -->
+      <div id="genderSelection" class="gender-select" style="display:none;">
+        <label>Select Gender:</label>
+        <select id="gender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      
+      <button onclick="login()">Login</button>
+      <div class="password-hint" id="passwordHint"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="container" id="dashboard" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="welcome-section">
+        <div id="welcomeAvatar" class="user-welcome-avatar"></div>
+        <h2 id="welcome"></h2>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div id="adminControls" style="margin-top:20px;">
+      <div class="form-section">
+        <input type="text" id="title" placeholder="Book Title" />
+        <input type="text" id="author" placeholder="Author" />
+        <input type="text" id="year" placeholder="Year" />
+        <input type="number" id="copies" placeholder="Copies" value="1" min="1" />
+        <button onclick="addBook()">Add Book</button>
+      </div>
+    </div>
+
+    <input type="text" id="search" placeholder="Search books..." onkeyup="searchBooks()" style="margin:10px 0;width:100%;">
+
+    <table id="bookTable">
+      <thead>
+        <tr>
+          <th>Title</th><th>Author</th><th>Year</th><th>Available</th><th>Total</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookList"></tbody>
+    </table>
+    <div id="emptyMsg" class="no-books"></div>
+  </div>
+
+  <!-- BORROW MODAL -->
+  <div id="borrowModal" class="modal">
+    <div class="modal-content">
+      <h3>Borrow Book</h3>
+      <p id="borrowBookTitle"></p>
+      <div id="borrowerDetails">
+        <input type="text" id="borrowerName" placeholder="Full Name" required><br><br>
+        <input type="text" id="regNo" placeholder="Registration/Staff Number" required><br><br>
+        <input type="text" id="userId" placeholder="Student/Staff ID" required><br><br>
+        
+        <!-- Gender selection for borrowing -->
+        <div class="gender-select">
+          <label>Select Gender:</label>
+          <select id="borrowerGender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="confirmBorrow()">Confirm Borrow</button>
+      <button onclick="closeModal('borrowModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- VIEW BORROWERS MODAL -->
+  <div id="borrowersModal" class="modal">
+    <div class="modal-content">
+      <h3>Current Borrowers</h3>
+      <p id="borrowersBookTitle"></p>
+      <div class="borrower-list" id="borrowerList"></div>
+      <button onclick="closeModal('borrowersModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- QUANTITY MODAL -->
+  <div id="quantityModal" class="modal">
+    <div class="modal-content">
+      <h3>Manage Book Quantity</h3>
+      <p id="quantityBookTitle"></p>
+      <div class="quantity-controls">
+        <span>Current Total Copies: <strong id="currentTotal">0</strong></span>
+        <span>Available Copies: <strong id="currentAvailable">0</strong></span>
+      </div>
+      <div class="quantity-controls">
+        <button onclick="changeQuantity(-1)">-1</button>
+        <input type="number" id="newQuantity" class="quantity-input" min="1" value="1">
+        <button onclick="changeQuantity(1)">+1</button>
+        <button onclick="setExactQuantity()">Set Exact</button>
+      </div>
+      <div class="quantity-controls">
+        <button onclick="changeQuantity(-5)">-5</button>
+        <button onclick="changeQuantity(5)">+5</button>
+        <button onclick="changeQuantity(-10)">-10</button>
+        <button onclick="changeQuantity(10)">+10</button>
+      </div>
+      <div id="quantityWarning" class="copies-warning"></div>
+      <br>
+      <button onclick="saveQuantity()">Save Changes</button>
+      <button onclick="closeModal('quantityModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- BORROWED BOOKS SECTION -->
+  <div id="borrowedSection" class="container" style="display:none; margin-top:20px;">
+    <h3>Borrowed Books Records</h3>
+    <table border="1" style="width:100%; text-align:center;">
+      <thead>
+        <tr>
+          <th>Book Title</th>
+          <th>Borrower Name</th>
+          <th>User Type</th>
+          <th>Reg/Staff No</th>
+          <th>User ID</th>
+          <th>Date Borrowed</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="borrowedList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Default users - only admin needs to be predefined
+    const users = [
+      { username: 'admin', password: 'admin123', role: 'admin', gender: 'male' }
+    ];
+
+    // Load books or set defaults
+    let books = JSON.parse(localStorage.getItem('books')) || [
+      { 
+        title: "Things Fall Apart", 
+        author: "Chinua Achebe", 
+        year: "1958", 
+        totalCopies: 5,
+        availableCopies: 5,
+        borrowers: []
+      },
+      { 
+        title: "The River Between", 
+        author: "Ngugi wa Thiong'o", 
+        year: "1965", 
+        totalCopies: 3,
+        availableCopies: 3,
+        borrowers: []
+      },
+      { 
+        title: "Oliver Twist", 
+        author: "Charles Dickens", 
+        year: "1838", 
+        totalCopies: 4,
+        availableCopies: 4,
+        borrowers: []
+      },
+      { 
+        title: "A Man of the People", 
+        author: "Chinua Achebe", 
+        year: "1966", 
+        totalCopies: 2,
+        availableCopies: 2,
+        borrowers: []
+      },
+      { 
+        title: "The Great Gatsby", 
+        author: "F. Scott Fitzgerald", 
+        year: "1925", 
+        totalCopies: 6,
+        availableCopies: 6,
+        borrowers: []
+      }
+    ];
+    localStorage.setItem('books', JSON.stringify(books));
+
+    // Borrowed books log
+    let borrowedBooks = JSON.parse(localStorage.getItem('borrowedBooks')) || [];
+
+    let currentUser = null;
+    let currentBorrowIndex = null;
+    let currentQuantityIndex = null;
+
+    // Function to update password hint and show gender selection for students
+    function updatePasswordHint() {
+      const username = document.getElementById('username').value.trim();
+      const role = document.getElementById('role').value;
+      const passwordHint = document.getElementById('passwordHint');
+      const genderSelection = document.getElementById('genderSelection');
+      
+      if (username && role !== 'admin') {
+        passwordHint.textContent = `Your password is: ${username}123`;
+        
+        // Show gender selection only for students
+        if (role === 'student') {
+          genderSelection.style.display = 'block';
+        } else {
+          genderSelection.style.display = 'none';
+        }
+      } else {
+        passwordHint.textContent = '';
+        genderSelection.style.display = 'none';
+      }
+    }
+
+    // Function to get gender avatar
+    function getGenderAvatar(gender, size = 'normal') {
+      const isLarge = size === 'large';
+      const sizeClass = isLarge ? 'user-welcome-avatar' : 'user-avatar';
+      const genderClass = gender === 'male' ? 'male-avatar' : 'female-avatar';
+      const emoji = gender === 'male' ? '👨‍🎓' : '👩‍🎓';
+      
+      return `<div class="${sizeClass} ${genderClass}">${emoji}</div>`;
+    }
+
+    function login() {
+      const role = document.getElementById('role').value;
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      let gender = 'male'; // Default gender
+
+      // For students, get selected gender
+      if (role === 'student') {
+        gender = document.getElementById('gender').value;
+      }
+
+      // For admin, use predefined credentials
+      if (role === 'admin') {
+        const user = users.find(u => u.username === username && u.password === password && u.role === role);
+        if (user) {
+          currentUser = user;
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          showDashboard();
+          return;
+        } else {
+          alert('Invalid admin login details!');
+          return;
+        }
+      }
+
+      // For teachers and students, generate password from username
+      const generatedPassword = username + '123';
+      
+      if (password === generatedPassword && username) {
+        // Create a new user dynamically
+        currentUser = {
+          username: username,
+          password: generatedPassword,
+          role: role,
+          gender: gender
+        };
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        showDashboard();
+      } else {
+        alert(`Invalid login details! For ${role}s, password should be: ${username}123`);
+      }
+    }
+
+    function showDashboard() {
+      const user = JSON.parse(localStorage.getItem('currentUser'));
+      if (!user) return;
+
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      
+      let roleDisplay = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+      document.getElementById('welcome').innerText = `Welcome, ${roleDisplay} ${user.username}`;
+      
+      // Set welcome avatar
+      const welcomeAvatar = document.getElementById('welcomeAvatar');
+      if (user.role === 'admin') {
+        welcomeAvatar.innerHTML = '👨‍💼';
+        welcomeAvatar.className = 'user-welcome-avatar male-avatar';
+      } else {
+        welcomeAvatar.innerHTML = getGenderAvatar(user.gender, 'large');
+      }
+
+      if (user.role === 'admin') {
+        document.getElementById('adminControls').style.display = 'block';
+        document.getElementById('borrowedSection').style.display = 'block';
+      } else {
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('borrowedSection').style.display = 'none';
+      }
+
+      renderBooks();
+      if (user.role === 'admin') {
+        renderBorrowedBooks();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      currentUser = null;
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'block';
+      document.getElementById('borrowedSection').style.display = 'none';
+      // Clear form fields
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('passwordHint').textContent = '';
+      document.getElementById('genderSelection').style.display = 'none';
+    }
+
+    function renderBooks(list = books) {
+      const tableBody = document.getElementById('bookList');
+      const emptyMsg = document.getElementById('emptyMsg');
+      const user = JSON.parse(localStorage.getItem('currentUser'));
+      tableBody.innerHTML = '';
+
+      if (list.length === 0) {
+        emptyMsg.textContent = 'No books found matching your search.';
+        return;
+      } else emptyMsg.textContent = '';
+
+      list.forEach((book, index) => {
+        const row = document.createElement('tr');
+        let actions = '';
+
+        if (user.role === 'admin') {
+          actions = `
+            <button class="borrow-btn" onclick="openBorrowModal(${index})" ${book.availableCopies === 0 ? 'disabled' : ''}>Borrow</button>
+            <button class="return-btn" onclick="viewBorrowers(${index})">View Borrowers</button>
+            <button class="quantity-btn" onclick="openQuantityModal(${index})">Manage Quantity</button>
+            <button class="delete-btn" onclick="deleteBook(${index})">Delete</button>
+          `;
+        } else {
+          actions = `
+            <button class="borrow-btn" onclick="openBorrowModal(${index})" ${book.availableCopies === 0 ? 'disabled' : ''}>Borrow</button>
+          `;
+        }
+
+        row.innerHTML = `
+          <td>${book.title}</td>
+          <td>${book.author}</td>
+          <td>${book.year}</td>
+          <td>${book.availableCopies}</td>
+          <td>${book.totalCopies}</td>
+          <td>${actions}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function addBook() {
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const year = document.getElementById('year').value.trim();
+      const copies = parseInt(document.getElementById('copies').value) || 1;
+
+      if (!title || !author || !year) {
+        alert('Please fill all fields!');
+        return;
+      }
+
+      if (books.some(b => b.title.toLowerCase() === title.toLowerCase())) {
+        alert('This book already exists in the library!');
+        return;
+      }
+
+      books.push({ 
+        title, 
+        author, 
+        year, 
+        totalCopies: copies,
+        availableCopies: copies,
+        borrowers: []
+      });
+      localStorage.setItem('books', JSON.stringify(books));
+      document.getElementById('title').value = '';
+      document.getElementById('author').value = '';
+      document.getElementById('year').value = '';
+      document.getElementById('copies').value = '1';
+      renderBooks();
+      alert('Book added successfully!');
+    }
+
+    function deleteBook(index) {
+      if (confirm('Delete this book?')) {
+        books.splice(index, 1);
+        localStorage.setItem('books', JSON.stringify(books));
+        renderBooks();
+      }
+    }
+
+    function openBorrowModal(index) {
+      currentBorrowIndex = index;
+      const book = books[index];
+      document.getElementById('borrowBookTitle').textContent = `Book: ${book.title}`;
+      document.getElementById('borrowModal').style.display = 'flex';
+    }
+
+    function openQuantityModal(index) {
+      currentQuantityIndex = index;
+      const book = books[index];
+      document.getElementById('quantityBookTitle').textContent = `Book: ${book.title}`;
+      document.getElementById('currentTotal').textContent = book.totalCopies;
+      document.getElementById('currentAvailable').textContent = book.availableCopies;
+      document.getElementById('newQuantity').value = book.totalCopies;
+      document.getElementById('quantityWarning').textContent = '';
+      document.getElementById('quantityModal').style.display = 'flex';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    function changeQuantity(amount) {
+      const newQuantityInput = document.getElementById('newQuantity');
+      let newQuantity = parseInt(newQuantityInput.value) + amount;
+      
+      if (newQuantity < 1) newQuantity = 1;
+      
+      newQuantityInput.value = newQuantity;
+      validateQuantity(newQuantity);
+    }
+
+    function setExactQuantity() {
+      const newQuantity = parseInt(document.getElementById('newQuantity').value);
+      if (newQuantity < 1) {
+        document.getElementById('newQuantity').value = 1;
+        validateQuantity(1);
+      } else {
+        validateQuantity(newQuantity);
+      }
+    }
+
+    function validateQuantity(newQuantity) {
+      const book = books[currentQuantityIndex];
+      const warningElement = document.getElementById('quantityWarning');
+      
+      if (newQuantity < book.totalCopies - book.availableCopies) {
+        warningElement.textContent = `Warning: Cannot reduce below ${book.totalCopies - book.availableCopies} copies (currently borrowed)`;
+      } else {
+        warningElement.textContent = '';
+      }
+    }
+
+    function saveQuantity() {
+      const book = books[currentQuantityIndex];
+      const newQuantity = parseInt(document.getElementById('newQuantity').value);
+      
+      // Validate the new quantity
+      if (newQuantity < book.totalCopies - book.availableCopies) {
+        alert(`Cannot reduce total copies below ${book.totalCopies - book.availableCopies} as there are currently borrowed copies.`);
+        return;
+      }
+      
+      if (newQuantity < 1) {
+        alert('Total copies must be at least 1.');
+        return;
+      }
+      
+      // Calculate the difference
+      const difference = newQuantity - book.totalCopies;
+      
+      // Update the book
+      book.totalCopies = newQuantity;
+      book.availableCopies += difference;
+      
+      // Save to localStorage
+      localStorage.setItem('books', JSON.stringify(books));
+      
+      // Close modal and refresh display
+      closeModal('quantityModal');
+      renderBooks();
+      
+      alert(`Quantity updated successfully! ${difference > 0 ? 'Added' : 'Removed'} ${Math.abs(difference)} copies.`);
+    }
+
+    function confirmBorrow() {
+      const name = document.getElementById('borrowerName').value.trim();
+      const regNo = document.getElementById('regNo').value.trim();
+      const userId = document.getElementById('userId').value.trim();
+      const gender = document.getElementById('borrowerGender').value;
+
+      if (!name || !regNo || !userId) {
+        alert('Please fill all borrower details!');
+        return;
+      }
+
+      const book = books[currentBorrowIndex];
+      const user = JSON.parse(localStorage.getItem('currentUser'));
+      
+      // Check if user has already borrowed this book
+      if (book.borrowers.some(b => b.userId === userId)) {
+        alert('You have already borrowed this book!');
+        return;
+      }
+
+      // Add borrower to book
+      const borrowerRecord = {
+        name,
+        regNo,
+        userId,
+        userType: user.role,
+        gender: gender,
+        date: new Date().toLocaleString()
+      };
+      
+      book.borrowers.push(borrowerRecord);
+      book.availableCopies--;
+
+      // Add to borrowed books log
+      const borrowedRecord = {
+        title: book.title,
+        borrowerName: name,
+        userType: user.role,
+        regNo,
+        userId,
+        gender: gender,
+        date: new Date().toLocaleString()
+      };
+      
+      borrowedBooks.push(borrowedRecord);
+
+      localStorage.setItem('books', JSON.stringify(books));
+      localStorage.setItem('borrowedBooks', JSON.stringify(borrowedBooks));
+
+      closeModal('borrowModal');
+      renderBooks();
+      if (user.role === 'admin') {
+        renderBorrowedBooks();
+      }
+      alert(`${book.title} borrowed successfully by ${name}`);
+    }
+
+    function viewBorrowers(index) {
+      const book = books[index];
+      document.getElementById('borrowersBookTitle').textContent = `Book: ${book.title}`;
+      
+      const borrowerList = document.getElementById('borrowerList');
+      borrowerList.innerHTML = '';
+      
+      if (book.borrowers.length === 0) {
+        borrowerList.innerHTML = '<p>No current borrowers for this book.</p>';
+      } else {
+        book.borrowers.forEach((borrower, i) => {
+          const borrowerItem = document.createElement('div');
+          borrowerItem.className = 'borrower-item';
+          borrowerItem.innerHTML = `
+            <div class="borrower-info">
+              ${getGenderAvatar(borrower.gender)}
+              <div>
+                <strong>${borrower.name}</strong>
+                <span class="user-type ${borrower.userType}-type">${borrower.userType}</span>
+              </div>
+            </div>
+            <div>
+              <button onclick="returnBook(${index}, ${i})">Return</button>
+            </div>
+          `;
+          borrowerList.appendChild(borrowerItem);
+        });
+      }
+      
+      document.getElementById('borrowersModal').style.display = 'flex';
+    }
+
+    function returnBook(bookIndex, borrowerIndex) {
+      const book = books[bookIndex];
+      const borrower = book.borrowers[borrowerIndex];
+      
+      // Remove from book's borrowers list
+      book.borrowers.splice(borrowerIndex, 1);
+      book.availableCopies++;
+      
+      // Remove from borrowed books log
+      borrowedBooks = borrowedBooks.filter(b => 
+        !(b.title === book.title && b.userId === borrower.userId)
+      );
+      
+      localStorage.setItem('books', JSON.stringify(books));
+      localStorage.setItem('borrowedBooks', JSON.stringify(borrowedBooks));
+      
+      renderBooks();
+      renderBorrowedBooks();
+      viewBorrowers(bookIndex); // Refresh the modal
+      alert(`${book.title} returned by ${borrower.name}`);
+    }
+
+    function renderBorrowedBooks() {
+      const table = document.getElementById('borrowedList');
+      table.innerHTML = '';
+      
+      if (borrowedBooks.length === 0) {
+        table.innerHTML = '<tr><td colspan="7">No borrowed books records.</td></tr>';
+        return;
+      }
+      
+      borrowedBooks.forEach((b, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${b.title}</td>
+          <td>
+            <div style="display:flex;align-items:center;justify-content:center;">
+              ${getGenderAvatar(b.gender)}
+              ${b.borrowerName}
+            </div>
+          </td>
+          <td><span class="user-type ${b.userType}-type">${b.userType}</span></td>
+          <td>${b.regNo}</td>
+          <td>${b.userId}</td>
+          <td>${b.date}</td>
+          <td>
+            <button onclick="adminReturnBook(${index})">Mark Returned</button>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    function adminReturnBook(index) {
+      const borrowedRecord = borrowedBooks[index];
+      const book = books.find(b => b.title === borrowedRecord.title);
+      
+      if (book) {
+        // Remove from book's borrowers list
+        book.borrowers = book.borrowers.filter(b => b.userId !== borrowedRecord.userId);
+        book.availableCopies++;
+        
+        // Remove from borrowed books log
+        borrowedBooks.splice(index, 1);
+        
+        localStorage.setItem('books', JSON.stringify(books));
+        localStorage.setItem('borrowedBooks', JSON.stringify(borrowedBooks));
+        
+        renderBooks();
+        renderBorrowedBooks();
+        alert(`${borrowedRecord.title} returned by ${borrowedRecord.borrowerName}`);
+      }
+    }
+
+    function searchBooks() {
+      const query = document.getElementById('search').value.toLowerCase();
+      const filtered = books.filter(b =>
+        b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query)
+      );
+
+      renderBooks(filtered);
+
+      if (filtered.length === 0 && query.trim() !== '') {
+        document.getElementById('emptyMsg').textContent = 'No books found for "' + query + '".';
+      }
+    }
+
+    // Show gender selection when role is changed to student
+    document.getElementById('role').addEventListener('change', function() {
+      updatePasswordHint();
+    });
+
+    window.onload = function() {
+      const savedUser = JSON.parse(localStorage.getItem('currentUser'));
+      if (savedUser) showDashboard();
+    };
+  </script>
+</body>
+</html>
